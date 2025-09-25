@@ -1,0 +1,102 @@
+{
+    "name": "name",
+    "phase": "val",
+    "gpu_ids": [
+        3
+    ],
+    "distributed": true,
+    "path": {
+        "log": "/path/to/logs",
+        "tb_logger": "/path/to/tb_logger",
+        "results": "/path/to/results",
+        "checkpoint": "/path/to/checkpoint",
+        "resume_state": "/path/to/checkpoint/checkpoint_best"
+    },
+    "datasets": {
+        "train": {
+            "name": "Sentinel2PlanetScope",
+            "dataroot": "/path/to/dataroot",
+            "mode": "HR",
+            "datatype": "img",
+            "l_resolution": 60,
+            "r_resolution": 192,
+            "batch_size": 128,
+            "num_workers": 16,
+            "use_shuffle": true,
+            "data_len": -1
+        },
+        "val": {
+            "name": "Sentinel2PlanetScope",
+            "dataroot": "/path/to/test_dataroot",
+            "mode": "HR",
+            "datatype": "img",
+            "l_resolution": 60,
+            "r_resolution": 192,
+            "batch_size": 1,
+            "num_workers": 8,
+            "use_shuffle": false,
+            "data_len": -1
+        }
+
+    },
+    "model": {
+        "which_model_G": "sr3",
+        "finetune_norm": false,
+        "unet": {
+            "in_channel": 8,
+            "out_channel": 4,
+            "inner_channel": 64,
+            "norm_groups": 16,
+            "channel_multiplier": [
+                1,
+                2,
+                4,
+                8,             
+                16
+            ],
+            "attn_res": [
+                16            
+            ],
+            "res_blocks": 1,
+            "dropout": 0
+        },
+        "beta_schedule": {
+            "train": {
+                "schedule": "linear",
+                "n_timestep": 2500,
+                "linear_start": 1e-6,
+                "linear_end": 1e-2
+            },
+            "val": {
+                "schedule": "linear",
+                "n_timestep": 2000,
+                "linear_start": 1e-6,
+                "linear_end": 1e-2
+            }
+        },
+        "diffusion": {
+            "image_size": 192,
+            "channels": 4,
+            "conditional": true
+        }
+    },
+    "train": {
+        "n_iter": 1000000,
+        "val_freq": 2000,
+        "save_checkpoint_freq": 1e5,
+        "print_freq": 100,
+        "save_sample_freq": 1e4,
+        "optimizer": {
+            "type": "adam",
+            "lr": 3e-5
+        },
+        "ema_scheduler": {
+            "step_start_ema": 5000,
+            "update_ema_every": 1,
+            "ema_decay": 0.9999
+        }
+    },
+    "wandb": {
+        "project": "distributed_high_sr_ffhq"
+    }
+}
